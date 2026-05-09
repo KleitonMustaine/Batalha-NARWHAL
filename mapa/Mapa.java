@@ -1,7 +1,16 @@
-public class Mapa {
+package mapa;
+import jogo.Navio;
+import java.io.Serializable;
+
+public class Mapa implements Serializable{
     private char[][] visivel;
     private char[][] interno;
     private int tamanho = 20;
+    private Navio[][] navios;
+
+    public Navio[][] getNavios(){
+        return navios;
+    }
 
     public Mapa() {
         visivel = new char[tamanho][tamanho];
@@ -18,11 +27,15 @@ public class Mapa {
         }
     }
 
-    public void mostrarMapaVisivel() {
-        for(char[] linha : visivel){
+    public void mostrarMatriz(char[][] matriz){
+
+        for(char[] linha : matriz){
+
             for(char c : linha){
+
                 System.out.print(c + " ");
             }
+
             System.out.println();
         }
     }

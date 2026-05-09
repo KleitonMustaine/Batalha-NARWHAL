@@ -1,3 +1,4 @@
+/*package mapa;
 public boolean Posicionamento(Mapa mapa, int x, int y, int dx, int dy, Embarcacao e){
     for(int i=0;i<e.getTamanho();i++){
         int nx = x + i*dx;
@@ -22,4 +23,4 @@ public boolean Posicionamento(Mapa mapa, int x, int y, int dx, int dy, Embarcaca
         }
     }
     return true;
-}
+}*/
