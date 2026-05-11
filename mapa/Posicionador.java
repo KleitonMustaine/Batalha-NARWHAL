@@ -1,10 +1,10 @@
 package mapa;
 import embarcacoes.Embarcacao;
-import java.util.Ramdom;
+import java.util.Random;
 import jogo.Navio;
- 
-private class Posicionador{
-    private Random random = new Ramdom();
+
+public class Posicionador{
+    private Random random = new Random();
 
     private int[][] direcoes = {
         {0,1}, //horizontal
@@ -16,8 +16,8 @@ private class Posicionador{
         boolean colocado = false;
 
         while(!colocado){
-            int x = random.nexInt(20);
-            int y = random.nexInt(20);
+            int x = random.nextInt(20);
+            int y = random.nextInt(20);
 
             int[] dir = direcoes[random.nextInt(direcoes.length)];
 
@@ -53,10 +53,10 @@ private class Posicionador{
             for(int a =-1; a<=1; a++){
                 for(int b=-1;b<=1;b++){
                     int ax = nx+a;
-                    int bx = nx+b;
+                    int by = ny+b;
 
-                    if(ax>=0 && ay>=0 && ax <20 && ay <20){
-                        if(mapa.getInterno()[ax][ay] !='V'){
+                    if(ax>=0 && by>=0 && ax <20 && by <20){
+                        if(mapa.getInterno()[ax][by] !='V'){
                             return false;
                         }
                     }

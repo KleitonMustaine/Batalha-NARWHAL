@@ -1,6 +1,6 @@
 package mapa;
-import jogo.Navio;
 import java.io.Serializable;
+import jogo.Navio;
 
 public class Mapa implements Serializable{
     private char[][] visivel;
@@ -15,13 +15,14 @@ public class Mapa implements Serializable{
     public Mapa() {
         visivel = new char[tamanho][tamanho];
         interno = new char[tamanho][tamanho];
+        navios = new Navio[tamanho][tamanho];
         inicializar();
     }
 
     private void inicializar() {
         for(int i=0;i<tamanho;i++){
             for(int j=0;j<tamanho;j++){
-                visivel[i][j] = 'O';
+                visivel[i][j] = '~';
                 interno[i][j] = 'V';
             }
         }

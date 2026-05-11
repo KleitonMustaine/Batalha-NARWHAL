@@ -13,14 +13,14 @@ public class MapaAtaque implements Serializable{
     private void inicializar(){
         for(int i=0; i<tamanho; i++){
             for(int j=0;j<tamanho;j++){
-                mapa[i][j]= 'O';
+                mapa[i][j]= '~';
             }
         }
     }
-    public void mostar(){
+    public void mostrar(){
         for(char[] linha: mapa){
             for(char c:linha){
-                System.out.println(c+" ");
+                System.out.print(c+" ");
             }
             System.out.println();
         }

@@ -2,8 +2,6 @@ package jogo;
 import java.io.Serializable;
 import persistencia.SaveGame;
 import persistencia.Ranking;
-import jogador.Jogador;
-
 import embarcacoes.*;
 import mapa.Posicionador;
 

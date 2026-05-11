@@ -13,13 +13,14 @@ public class Jogador implements Serializable{
         this.nome = nome;
         this.pontuacao = 0;
         mapa = new Mapa();
+        mapaAtaque = new MapaAtaque();
     }
 
     public void pontuar(){
         pontuacao++;
     }
 
-    public int getPontuação(){
+    public int getPontuacao(){
         return pontuacao;
     }
 

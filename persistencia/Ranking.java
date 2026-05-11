@@ -1,5 +1,5 @@
 package persistencia;
-import jogador.Jogador;
+import jogo.Jogador;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -56,6 +56,36 @@ public class Ranking{
 
         salvarRanking(ranking);
     }
+    private static RegistroJogador buscarJogador(ArrayList<RegistroJogador> ranking, String nome){
+        for(RegistroJogador r : ranking){
+            if(r.getNome().equals(nome)){
+                return r;
+            }
+        }
+        RegistroJogador novo = new RegistroJogador(nome);
+        ranking.add(novo);
+        return novo;
+    }
+
+    private static void salvarRanking(ArrayList<RegistroJogador> ranking){
+        try{
+            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(ARQUIVO));
+            out.writeObject(ranking);
+            out.close();
+        }catch(Exception e){
+            System.out.println("Erro ao salvar ranking");
+            e.printStackTrace();
+        }
+    }
+
+    public static void mostrarRanking(){
+        ArrayList<RegistroJogador> ranking = carregarRanking();
+        System.out.println("===== RANKING =====");
+        for(int i=0; i<ranking.size(); i++){
+            System.out.println((i+1) + ". " + ranking.get(i));
+        }
+    }
+
     // mostrar posição jogador
     public static void mostrarPosicao(String nome){
 
