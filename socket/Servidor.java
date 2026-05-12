@@ -1,9 +1,7 @@
 package socket;
 
-import jogo.jogo;
 import jogo.Jogador;
 import jogo.Jogo;
-import persistencia.SaveGame;
 
 import java.io.*;
 import java.net.*;
