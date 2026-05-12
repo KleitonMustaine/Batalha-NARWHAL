@@ -1,5 +1,6 @@
 package mapa;
 import java.io.Serializable;
+import ui.UI;
 
 public class MapaAtaque implements Serializable{
     private char[][] mapa;
@@ -17,14 +18,20 @@ public class MapaAtaque implements Serializable{
             }
         }
     }
+
     public void mostrar(){
         for(char[] linha: mapa){
-            for(char c:linha){
-                System.out.print(c+" ");
+            for(char c: linha){
+                String cell;
+                if      (c == 'X') cell = UI.red("✕");
+                else if (c == '-') cell = UI.gray("·");
+                else               cell = UI.blue("~");
+                System.out.print(cell + " ");
             }
             System.out.println();
         }
     }
+
     public char[][] getMapa(){
         return mapa;
     }

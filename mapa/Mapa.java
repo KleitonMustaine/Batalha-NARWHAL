@@ -1,6 +1,7 @@
 package mapa;
 import java.io.Serializable;
 import jogo.Navio;
+import ui.UI;
 
 public class Mapa implements Serializable{
     private char[][] visivel;
@@ -15,7 +16,7 @@ public class Mapa implements Serializable{
     public Mapa() {
         visivel = new char[tamanho][tamanho];
         interno = new char[tamanho][tamanho];
-        navios = new Navio[tamanho][tamanho];
+        navios  = new Navio[tamanho][tamanho];
         inicializar();
     }
 
@@ -29,14 +30,14 @@ public class Mapa implements Serializable{
     }
 
     public void mostrarMatriz(char[][] matriz){
-
         for(char[] linha : matriz){
-
             for(char c : linha){
-
-                System.out.print(c + " ");
+                String cell;
+                if      (c == 'V') cell = UI.blue("~");
+                else if (c == 'Y') cell = UI.red("✕");
+                else               cell = UI.green(String.valueOf(c));
+                System.out.print(cell + " ");
             }
-
             System.out.println();
         }
     }

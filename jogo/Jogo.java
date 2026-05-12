@@ -4,6 +4,7 @@ import persistencia.SaveGame;
 import persistencia.Ranking;
 import embarcacoes.*;
 import mapa.Posicionador;
+import ui.UI;
 
 public class Jogo implements Serializable{
 
@@ -82,145 +83,146 @@ public class Jogo implements Serializable{
     public void atacar(int x, int y) {
 
         if (!coordenadaValida(x, y)) {
-
-            System.out.println("Coordenada invalida!");
+            System.out.println(UI.boldRed("  ✗  Coordenada inválida!"));
             return;
         }
 
-        Jogador atacante;
-        Jogador defensor;
+        Jogador atacante = turno == 1 ? jogador1 : jogador2;
+        Jogador defensor = turno == 1 ? jogador2 : jogador1;
 
-        if (turno == 1) {
+        char[][] mapaInterno = defensor.getMapa().getInterno();
+        char[][] mapaAtaque  = atacante.getMapaAtaque().getMapa();
 
-            atacante = jogador1;
-            defensor = jogador2;
-
-        } else {
-
-            atacante = jogador2;
-            defensor = jogador1;
-        }
-
-        char[][] mapaInterno =
-                defensor.getMapa().getInterno();
-
-        char[][] mapaAtaque =
-                atacante.getMapaAtaque().getMapa();
-
-        // verifica repetição
         if (jaAtacou(mapaAtaque, x, y)) {
-
-            System.out.println("Posicao ja atacada!");
+            System.out.println(UI.yellow("  ⚠  Posição já atacada!"));
             return;
         }
 
         char posicao = mapaInterno[x][y];
+        Navio navio  = defensor.getMapa().getNavios()[x][y];
 
-        Navio navio =
-                defensor.getMapa().getNavios()[x][y];
-
-        // ACERTOU
         if (posicao != 'V' && posicao != 'Y') {
 
-            mapaAtaque[x][y] = 'X';
-
+            mapaAtaque[x][y]  = 'X';
             mapaInterno[x][y] = 'Y';
-
             navio.acertar();
 
-            System.out.println("ACERTOU!");
+            System.out.println(UI.boldRed("  💥 ACERTOU! ") + atacante.getNome() + " acertou em (" + x + ", " + y + ")!");
 
-            // destruiu navio
             if (navio.destruido()) {
                 atacante.pontuar();
-                System.out.println("Navio destruido: "+ navio.getEmbarcacao().getClass().getSimpleName());
+                System.out.println(UI.boldRed("  🔥 NAVIO DESTRUÍDO! ")
+                    + atacante.getNome() + " afundou um "
+                    + navio.getEmbarcacao().getClass().getSimpleName() + "!");
             }
+
         } else {
             mapaAtaque[x][y] = '-';
-            System.out.println("ERROU!");
+            System.out.println(UI.blue("  🌊 ERROU! Tiro na água..."));
         }
+
         SaveGame.salvar(this);
+        System.out.println(UI.gray("  [partida salva automaticamente]"));
         trocarTurno();
     }
 
-    // valida coordenadas
     private boolean coordenadaValida(int x, int y) {
         return x >= 0 && y >= 0 && x < 20 && y < 20;
     }
 
-    // verifica se posição já foi atacada
     private boolean jaAtacou(char[][] mapaAtaque, int x, int y) {
         return mapaAtaque[x][y] == 'X' || mapaAtaque[x][y] == '-';
     }
 
-    // troca turno
     private void trocarTurno() {
-        if (turno == 1) {
-            turno = 2;
-        } else {
-            turno = 1;
-        }
+        turno = turno == 1 ? 2 : 1;
     }
 
-    // verifica vencedor
     public boolean temVencedor() {
-        return jogador1.getPontuacao() >=5 || jogador2.getPontuacao() >= 5;
+        return jogador1.getPontuacao() >= 5 || jogador2.getPontuacao() >= 5;
     }
 
-    // mostra vencedor
     public void mostrarVencedor(){
-        Jogador vencedor;
-        Jogador perdedor;
+        Jogador vencedor = jogador1.getPontuacao() >= 5 ? jogador1 : jogador2;
+        Jogador perdedor = jogador1.getPontuacao() >= 5 ? jogador2 : jogador1;
 
-        if(jogador1.getPontuacao() >= 5){
+        System.out.println();
+        System.out.println(UI.boldYellow("  ══════════════════════════════════════"));
+        System.out.println(UI.boldYellow("  🏆  VITÓRIA: ") + UI.boldGreen(vencedor.getNome()));
+        System.out.println(UI.boldYellow("  ══════════════════════════════════════"));
+        System.out.println();
 
-            vencedor = jogador1;
-            perdedor = jogador2;
+        Ranking.atualizarRanking(vencedor, perdedor);
+        Ranking.mostrarRanking();
+        Ranking.mostrarPosicao(vencedor.getNome());
+    }
 
-        }else{
+    public void mostrarMapas() {
+        Jogador atual   = turno == 1 ? jogador1 : jogador2;
+        char[][] radar   = atual.getMapaAtaque().getMapa();
+        char[][] meuMapa = atual.getMapa().getInterno();
+        int tam = 20;
 
-            vencedor = jogador2;
-            perdedor = jogador1;
+        System.out.println();
+        System.out.println(UI.boldCyan("  ════════════════════════════════════════════════════"));
+        System.out.println(UI.boldCyan("  🎯  TURNO DE ") + UI.bold(atual.getNome().toUpperCase()));
+        System.out.println(UI.boldCyan("  ════════════════════════════════════════════════════"));
+        System.out.println();
+
+        System.out.println("  Legenda:  "
+            + UI.red("✕") + " acerto   "
+            + UI.gray("·") + " erro   "
+            + UI.blue("~") + " água   "
+            + UI.green("a d s f b") + " navios");
+        System.out.println();
+
+        System.out.println("  " + UI.boldCyan("RADAR DE ATAQUES")
+            + " - " + atual.getNome()
+            + "                        "
+            + UI.boldCyan("SEU MAPA")
+            + " - " + atual.getNome());
+
+        // column headers
+        StringBuilder colHeader = new StringBuilder("     ");
+        for (int j = 0; j < tam; j++) {
+            colHeader.append(String.format("%-2d", j));
+        }
+        String ch = colHeader.toString();
+        System.out.println("  " + ch + "     " + ch);
+
+        // rows side by side
+        for (int i = 0; i < tam; i++) {
+            StringBuilder sb = new StringBuilder("  ");
+            sb.append(String.format("%2d ", i));
+            for (int j = 0; j < tam; j++) {
+                sb.append(renderRadar(radar[i][j])).append(" ");
+            }
+            sb.append("   ");
+            sb.append(String.format("%2d ", i));
+            for (int j = 0; j < tam; j++) {
+                sb.append(renderMapa(meuMapa[i][j])).append(" ");
+            }
+            System.out.println(sb);
         }
 
-        System.out.println(
-                "Vencedor: "
-                + vencedor.getNome()
-        );
-
-        Ranking.atualizarRanking(
-                vencedor,
-                perdedor
-        );
-
-        Ranking.mostrarRanking();
-
-        Ranking.mostrarPosicao(
-                vencedor.getNome()
-        );
+        System.out.println();
+        System.out.println("  " + UI.bold(jogador1.getNome()) + ": "
+            + UI.yellow(jogador1.getPontuacao() + "/5")
+            + "   " + UI.bold(jogador2.getNome()) + ": "
+            + UI.yellow(jogador2.getPontuacao() + "/5"));
+        System.out.println();
     }
 
-    // mostra mapas
-    public void mostrarMapas() {
-        System.out.println();
-        System.out.println("===== MAPA JOGADOR "+ jogador1.getNome()+ " =====");
-        System.out.println("Radar de ataques:");
-        jogador1.getMapaAtaque().mostrar();
-        System.out.println();
-        System.out.println("Mapa interno:");
-        jogador1.getMapa().mostrarMatriz(jogador1.getMapa().getInterno());
-        System.out.println();
-        System.out.println("Pontuacao: "+ jogador1.getPontuacao());
-        System.out.println();
-        System.out.println("===== MAPA JOGADOR "+ jogador2.getNome()+ " =====");
-        System.out.println("Radar de ataques:");
-        jogador2.getMapaAtaque().mostrar();
-        System.out.println();
-        System.out.println("Mapa interno:");
-        jogador2.getMapa().mostrarMatriz(jogador2.getMapa().getInterno());
-        System.out.println();
-        System.out.println("Pontuacao: "+ jogador2.getPontuacao());
-        System.out.println();
+    private String renderRadar(char c) {
+        if (c == 'X') return UI.red("✕");
+        if (c == '-') return UI.gray("·");
+        return UI.blue("~");
+    }
+
+    private String renderMapa(char c) {
+        if (c == 'V') return UI.blue("~");
+        if (c == 'Y') return UI.red("✕");
+        return UI.green(String.valueOf(c));
     }
 
     public int getTurno() {
